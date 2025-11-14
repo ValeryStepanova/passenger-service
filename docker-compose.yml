@@ -1,0 +1,38 @@
+services:
+  database:
+    image: postgres
+    container_name: passenger_db
+    environment:
+      POSTGRES_DB: passenger_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5436:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - app_net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: passenger-service
+    depends_on:
+      - database
+    ports:
+      - "8090:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://passenger_db:5432/passenger_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    networks:
+      - app_net
+
+volumes:
+  pgdata:
+
+networks:
+  app_net:
