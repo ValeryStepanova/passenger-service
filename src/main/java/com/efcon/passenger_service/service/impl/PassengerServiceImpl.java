@@ -1,19 +1,20 @@
 package com.efcon.passenger_service.service.impl;
 
-import com.efcon.passenger_service.dto.PassengerDto;
-import com.efcon.passenger_service.dto.request.CreatePassengerRequest;
+import com.efcon.api_gateway.dto.PassengerDto;
+import com.efcon.api_gateway.dto.request.CreatePassengerRequest;
+import com.efcon.api_gateway.enums.Status;
 import com.efcon.passenger_service.entity.Passenger;
-import com.efcon.passenger_service.entity.enums.Status;
 import com.efcon.passenger_service.mapper.PassengerMapper;
 import com.efcon.passenger_service.repository.PassengerRepository;
 import com.efcon.passenger_service.service.PassengerService;
+import com.efcon.passenger_service.utils.Exceptions;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,7 +26,7 @@ public class PassengerServiceImpl implements PassengerService {
     @Override
     @Transactional
     public void deletePassenger(UUID uuid) {
-        Passenger passenger = passengerRepository.findByUuid(uuid).orElseThrow();
+        Passenger passenger = passengerRepository.findByUuid(uuid).orElseThrow(() -> new EntityNotFoundException(Exceptions.NOT_FOUND + uuid));
         passenger.setStatus(Status.DELETED);
         passengerRepository.save(passenger);
     }
@@ -36,7 +37,6 @@ public class PassengerServiceImpl implements PassengerService {
         PassengerDto passenger = PassengerDto.builder()
                 .email(createPassenger.email())
                 .phone(createPassenger.phone())
-                .uuid(UUID.randomUUID().toString())
                 .name(createPassenger.username())
                 .status(Status.ACTIVE.toString())
                 .build();
@@ -47,7 +47,7 @@ public class PassengerServiceImpl implements PassengerService {
     @Override
     @Transactional
     public PassengerDto updatePassenger(UUID uuid, CreatePassengerRequest createPassengerRequest) {
-        Passenger passenger = passengerRepository.findByUuid(uuid).orElseThrow();
+        Passenger passenger = passengerRepository.findByUuid(uuid).orElseThrow(() -> new EntityNotFoundException(Exceptions.NOT_FOUND + uuid));
         passenger.setEmail(createPassengerRequest.email());
         passenger.setName(createPassengerRequest.username());
         passenger.setPhone(createPassengerRequest.email());
@@ -55,10 +55,12 @@ public class PassengerServiceImpl implements PassengerService {
     }
 
     @Override
-    public Optional<PassengerDto> getPassengerByUuid(UUID uuid) {
-        //TODO check exceptions (orElseThrow)
-        return passengerRepository.findByUuid(uuid).map(PassengerMapper.INSTANCE::toDto);
+    public PassengerDto getPassengerByUuid(UUID uuid) {
+        return passengerRepository.findByUuid(uuid)
+                .map(PassengerMapper.INSTANCE::toDto)
+                .orElseThrow(() -> new EntityNotFoundException(Exceptions.NOT_FOUND + uuid));
     }
+
 
     @Override
     public Page<PassengerDto> getAllPassengers(Pageable pageable) {

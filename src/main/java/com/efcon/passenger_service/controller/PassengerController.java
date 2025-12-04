@@ -1,12 +1,14 @@
 package com.efcon.passenger_service.controller;
 
-import com.efcon.passenger_service.dto.PassengerDto;
-import com.efcon.passenger_service.dto.request.CreatePassengerRequest;
-import com.efcon.passenger_service.service.
-        PassengerService;
-import com.efcon.passenger_service.service.impl.PassengerServiceImpl;
+import com.efcon.api_gateway.dto.PassengerDto;
+import com.efcon.api_gateway.dto.request.CreatePassengerRequest;
+import com.efcon.passenger_service.kafka.dto.requests.AddFeedBackRequest;
+import com.efcon.passenger_service.kafka.publisher.PassengerFeedbackPublisher;
+import com.efcon.passenger_service.service.PassengerService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.PassengerFeedbackEvent;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -21,6 +24,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PassengerController {
     private final PassengerService passengerService;
+    private final PassengerFeedbackPublisher passengerFeedbackPublisher;
 
     @GetMapping
     public Page<PassengerDto> findAll(
@@ -43,12 +47,25 @@ public class PassengerController {
     }
 
     @PatchMapping("/{uuid}")
-    public ResponseEntity<PassengerDto> update(@PathVariable UUID uuid, @RequestBody CreatePassengerRequest createPassengerRequest) {
-        return ResponseEntity.ok(passengerService.updatePassenger(uuid, createPassengerRequest));
+    public PassengerDto update(@PathVariable UUID uuid, @RequestBody CreatePassengerRequest createPassengerRequest) {
+        return passengerService.updatePassenger(uuid, createPassengerRequest);
     }
 
     @GetMapping("{uuid}")
-    public ResponseEntity<PassengerDto> getByUuid(@PathVariable UUID uuid){
-        return ResponseEntity.ok(passengerService.getPassengerByUuid(uuid).get()); //orElseThrow
+    public PassengerDto getByUuid(@PathVariable UUID uuid) {
+        return passengerService.getPassengerByUuid(uuid);
+    }
+
+    @PostMapping("/trip/{tripId}/feedback")
+    public void submitFeedback(
+            @PathVariable UUID tripId,
+            @RequestBody AddFeedBackRequest request
+    ) {
+        PassengerFeedbackEvent event = PassengerFeedbackEvent.builder()
+                .description(request.description())
+                .rate(request.rate())
+                .tripId(tripId).build();
+
+        passengerFeedbackPublisher.sendFeedback(event);
     }
 }

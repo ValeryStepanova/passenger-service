@@ -3,3 +3,19 @@ spring:
     name: passenger-service
   profiles:
     active: local
+autoconfigure:
+  exclude:
+    - org.springframework.kafka.autoconfigure.KafkaAutoConfiguration
+    - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+    - org.springframework.boot.autoconfigure.kafka.KafkaAnnotationDrivenConfiguration
+    - org.springframework.kafka.annotation.KafkaBootstrapConfiguration
+  kafka:
+    bootstrap-servers: localhost:0
+    consumer:
+      enabled: false
+    producer:
+      enabled: false
+    admin:
+      enabled: false
+server:
+  port: 8080
