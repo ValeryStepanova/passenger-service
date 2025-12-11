@@ -9,6 +9,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.PassengerFeedbackEvent;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +24,7 @@ import java.util.UUID;
 @RequestMapping("/api/passengers")
 @RequiredArgsConstructor
 public class PassengerController {
+    //@Qualifier(value = "passengerServiceImpl")
     private final PassengerService passengerService;
     private final PassengerFeedbackPublisher passengerFeedbackPublisher;
 
@@ -51,7 +53,7 @@ public class PassengerController {
         return passengerService.updatePassenger(uuid, createPassengerRequest);
     }
 
-    @GetMapping("{uuid}")
+    @GetMapping("/{uuid}")
     public PassengerDto getByUuid(@PathVariable UUID uuid) {
         return passengerService.getPassengerByUuid(uuid);
     }

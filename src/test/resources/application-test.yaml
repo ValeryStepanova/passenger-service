@@ -12,18 +12,14 @@ spring:
   cloud:
     config:
       enabled: false
-kafka:
-  bootstrap-servers: localhost:0
-  consumer:
-    enabled: false
-  producer:
-    enabled: false
-  admin:
-    enabled: false
 
-autoconfigure:
-  exclude:
-    - org.springframework.kafka.autoconfigure.KafkaAutoConfiguration
-    - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
-    - org.springframework.boot.autoconfigure.kafka.KafkaAnnotationDrivenConfiguration
-    - org.springframework.kafka.annotation.KafkaBootstrapConfiguration
+  kafka:
+    listener:
+      auto-startup: false
+    bootstrap-servers: dummy:1234
+    consumer:
+      group-id: passenger-test
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
